@@ -133,12 +133,20 @@ def _dockerignore():
 
 @check("CI: trivy + semgrep + gitleaks + тесты в пайплайне")
 def _ci():
-    gl = ROOT / ".gitlab-ci.yml"
-    ghw = list((ROOT / ".github" / "workflows").glob("*.yml")) if (ROOT / ".github" / "workflows").exists() else []
-    files = ([gl] if gl.exists() else []) + ghw
+    roots = [ROOT, ROOT.parent]
+    files = []
+
+    for root in roots:
+        gl = root / ".gitlab-ci.yml"
+        gh_dir = root / ".github" / "workflows"
+        ghw = list(gh_dir.glob("*.yml")) if gh_dir.exists() else []
+        files.extend(([gl] if gl.exists() else []) + ghw)
+
+    files = list(dict.fromkeys(files))
     if not files:
         return "fail: ни .gitlab-ci.yml, ни .github/workflows/*.yml не найдены"
-    text = "\n".join(f.read_text(encoding="utf-8", errors="ignore") for f in files)
+
+    text = "\\n".join(f.read_text(encoding="utf-8", errors="ignore") for f in files)
     missing = [t for t in ("trivy", "semgrep", "gitleaks") if t not in text]
     if missing:
         return f"fail: в CI нет: {', '.join(missing)} — возьмите шаблон из harden-kit/ci/"
