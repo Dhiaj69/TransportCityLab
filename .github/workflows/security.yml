@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: District integration checks
-        run: ./scripts/check-bus.sh
+        run: bash ./scripts/check-bus.sh
 
   trivy:
     runs-on: ubuntu-latest
